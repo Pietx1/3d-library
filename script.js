@@ -5738,7 +5738,7 @@ saveQueueEntryButton.addEventListener(
 
 function updateQuantityDisplay() {
     const value = String(quantityInput.value || "1");
-    quantityInput.value = value.replace(/\\D/g, "").slice(0, 3) || "1";
+    quantityInput.value = value.replace(/\D/g, "").slice(0, 3) || "1";
 }
 
 quantityKeypad.addEventListener("click", event => {
