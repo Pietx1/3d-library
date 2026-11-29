@@ -9,7 +9,6 @@
     finish: ["Basic", "Matte", "Silk"]
   };
   const OPTIONS_KEY = "filament-label-options-v11";
-  const RECENT_KEY = "filament-label-recent-v11";
 
   function readJSON(key, fallback) {
     try {
@@ -47,8 +46,6 @@
       options[key] = ["PLA+", ...options[key].filter((name) => name !== "PLA+")];
     }
   });
-  let recent = readJSON(RECENT_KEY, readJSON("filament-label-recent-v9", readJSON("filament-label-recent-v8", readJSON("filament-label-recent-v7", readJSON("filament-label-recent-v6", readJSON("filament-label-recent-v5", []))))));
-  if (!Array.isArray(recent)) recent = [];
 
   function toast(message) {
     const node = $("toast");
@@ -303,28 +300,6 @@
     });
   }
 
-  function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, (character) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    })[character]);
-  }
-
-  function renderRecent() {
-    const root = $("savedList");
-    if (!recent.length) {
-      root.innerHTML = '<p class="empty-state">Hier erscheinen deine zuletzt exportierten Etiketten.</p>';
-      return;
-    }
-    root.innerHTML = recent.map((item) => `
-      <div class="saved-item">
-        <span class="saved-dot" aria-hidden="true"></span>
-        <div>
-          <strong>${escapeHTML(item.brand)} · ${escapeHTML(item.color)}</strong>
-          <small>${escapeHTML(item.material)} · ${escapeHTML(item.finish)}</small>
-        </div>
-      </div>`).join("");
-  }
-
   function wrapText(context, text, maxWidth, maxLines) {
     const words = String(text).trim().split(/\s+/).filter(Boolean);
     const lines = [];
@@ -467,10 +442,6 @@
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 1500);
 
-      recent.unshift(value);
-      recent = recent.slice(0, 8);
-      writeJSON(RECENT_KEY, recent);
-      renderRecent();
       toast("Etikett als PNG exportiert");
     }, "image/png");
   }
@@ -669,8 +640,7 @@
     recent.unshift(value);
     recent = recent.slice(0, 8);
     writeJSON(RECENT_KEY, recent);
-    renderRecent();
-  }
+    }
 
   document.querySelectorAll("[data-add]").forEach((button) => {
     button.addEventListener("click", () => {
@@ -698,13 +668,6 @@
   $("refreshPrinter").addEventListener("click", refreshPrinterStatus);
   refreshPrinterStatus();
   window.setInterval(refreshPrinterStatus, 5000);
-
-  $("clearSaved").addEventListener("click", () => {
-    recent = [];
-    writeJSON(RECENT_KEY, recent);
-    renderRecent();
-    toast("Liste geleert");
-  });
 
   initializeCustomDropdowns();
   refreshOptions();
