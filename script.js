@@ -84,8 +84,14 @@ const noTagsMessage =
 const modelCount =
     document.getElementById("modelCount");
 
-const sortSelect =
-    document.getElementById("sortSelect");
+const sortToggleButton =
+    document.getElementById("sortToggleButton");
+
+const sortToggleLabel =
+    document.getElementById("sortToggleLabel");
+
+const quantityKeypad =
+    document.getElementById("quantityKeypad");
 
 
 /* Navigation */
@@ -330,6 +336,9 @@ const printQueue = [];
 let currentUser = null;
 
 let activeTag = "all";
+
+let currentSort = "newest";
+let quantityKeypadStarted = false;
 
 let modelForEdit = null;
 
@@ -3238,7 +3247,7 @@ function getVisibleModels() {
 
 
     switch (
-        sortSelect.value
+        currentSort
     ) {
 
         case "oldest":
@@ -5337,6 +5346,8 @@ function openQueueModal(
         existingEntry
             ? existingEntry.quantity
             : 1;
+    quantityKeypadStarted = false;
+    updateQuantityDisplay();
 
 
     queueNotesInput.value =
@@ -5396,16 +5407,7 @@ function openQueueModal(
     );
 
 
-    setTimeout(
-        () => {
-
-            quantityInput.focus();
-
-            quantityInput.select();
-
-        },
-        30
-    );
+    updateQuantityDisplay();
 
 }
 
@@ -5734,20 +5736,35 @@ saveQueueEntryButton.addEventListener(
 );
 
 
-quantityInput.addEventListener(
-    "keydown",
-    event => {
+function updateQuantityDisplay() {
+    const value = String(quantityInput.value || "1");
+    quantityInput.value = value.replace(/\\D/g, "").slice(0, 3) || "1";
+}
 
-        if (
-            event.key === "Enter"
-        ) {
+quantityKeypad.addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (!button) return;
 
-            saveQueueEntry();
+    const digit = button.dataset.digit;
+    const action = button.dataset.action;
+    let value = String(quantityInput.value || "");
 
-        }
-
+    if (digit !== undefined) {
+        value = quantityKeypadStarted && value !== "0"
+            ? value + digit
+            : digit;
+        quantityInput.value = value.slice(0, 3);
+        quantityKeypadStarted = true;
+    } else if (action === "clear") {
+        quantityInput.value = "1";
+        quantityKeypadStarted = true;
+    } else if (action === "backspace") {
+        quantityInput.value = value.length > 1 ? value.slice(0, -1) : "1";
+        quantityKeypadStarted = true;
     }
-);
+
+    updateQuantityDisplay();
+});
 
 
 customSizeInput.addEventListener(
@@ -7679,10 +7696,27 @@ searchInput.addEventListener(
 );
 
 
-sortSelect.addEventListener(
-    "change",
-    renderModels
+function updateSortToggleLabel() {
+    if (!sortToggleLabel) return;
+    sortToggleLabel.textContent =
+        currentSort === "newest"
+            ? "Zuletzt hinzugefügt"
+            : "Zuletzt geöffnet";
+}
+
+sortToggleButton.addEventListener(
+    "click",
+    () => {
+        currentSort =
+            currentSort === "newest"
+                ? "lastOpened"
+                : "newest";
+        updateSortToggleLabel();
+        renderModels();
+    }
 );
+
+updateSortToggleLabel();
 
 
 document.addEventListener(
@@ -9277,23 +9311,6 @@ function setupV42Features() {
     if (v42UiReady) return;
 
     v42UiReady = true;
-
-    /* PWA-Sortierung erweitern. */
-    if (
-        sortSelect &&
-        !sortSelect.querySelector(
-            'option[value="lastOpened"]'
-        )
-    ) {
-
-        const option =
-            document.createElement("option");
-
-        option.value = "lastOpened";
-        option.textContent = "Zuletzt geöffnet";
-        sortSelect.appendChild(option);
-
-    }
 
     setupThemeAndBackupControls();
     setupMultiSelectControls();
