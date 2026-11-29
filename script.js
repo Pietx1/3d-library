@@ -2368,6 +2368,76 @@ async function loadPreviewUrls() {
 }
 
 
+/* Recover an individual preview if a signed URL fails or expires. */
+async function recoverModelPreview(model, imageElement) {
+    if (!model || !model.previewPath || !imageElement) return;
+    if (imageElement.dataset.recovering === "1") return;
+    imageElement.dataset.recovering = "1";
+
+    try {
+        let nextUrl = "";
+        const signed = await supabase.storage
+            .from(PREVIEW_BUCKET)
+            .createSignedUrl(model.previewPath, SIGNED_URL_SECONDS);
+
+        if (!signed.error && signed.data?.signedUrl) {
+            nextUrl = signed.data.signedUrl;
+        }
+
+        if (nextUrl) {
+            model.previewURL = nextUrl;
+            model.previewExpiresAt = Date.now() + (SIGNED_URL_SECONDS - 60) * 1000;
+            imageElement.src = nextUrl;
+            imageElement.dataset.recoveryAttempt = "signed";
+            return;
+        }
+
+        const downloaded = await supabase.storage
+            .from(PREVIEW_BUCKET)
+            .download(model.previewPath);
+
+        if (downloaded.error || !downloaded.data) {
+            throw downloaded.error || new Error("Vorschaubild nicht verfügbar");
+        }
+
+        if (model.previewObjectURL?.startsWith("blob:")) {
+            URL.revokeObjectURL(model.previewObjectURL);
+        }
+        model.previewObjectURL = URL.createObjectURL(downloaded.data);
+        model.previewURL = model.previewObjectURL;
+        model.previewExpiresAt = 0;
+        imageElement.src = model.previewURL;
+        imageElement.dataset.recoveryAttempt = "blob";
+    } catch (error) {
+        console.warn("Vorschaubild konnte nicht automatisch wiederhergestellt werden:", model.previewPath, error);
+        const placeholder = document.createElement("div");
+        placeholder.className = "preview-placeholder";
+        placeholder.innerHTML = "<strong>Vorschau</strong><br>Tippen zum erneuten Laden";
+        placeholder.setAttribute("role", "button");
+        placeholder.tabIndex = 0;
+        const retry = () => {
+            placeholder.remove();
+            const freshImage = document.createElement("img");
+            freshImage.alt = model.name || "3D-Modell";
+            freshImage.loading = "lazy";
+            freshImage.decoding = "async";
+            freshImage.addEventListener("error", () => recoverModelPreview(model, freshImage), { once: true });
+            imageElement.replaceWith(freshImage);
+            recoverModelPreview(model, freshImage);
+        };
+        placeholder.addEventListener("click", retry, { once: true });
+        placeholder.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                retry();
+            }
+        }, { once: true });
+        imageElement.replaceWith(placeholder);
+    } finally {
+        imageElement.dataset.recovering = "0";
+    }
+}
+
 /* =========================================================
    QUEUE LADEN
    ========================================================= */
@@ -3691,6 +3761,14 @@ function createModelCard(
 
     `;
 
+
+    const previewImage = card.querySelector(".model-preview img");
+    if (previewImage) {
+        previewImage.loading = "lazy";
+        previewImage.decoding = "async";
+        previewImage.fetchPriority = "low";
+        previewImage.addEventListener("error", () => recoverModelPreview(model, previewImage), { once: true });
+    }
 
     /*
      * Mehrfachauswahl
@@ -5382,8 +5460,8 @@ function openQueueModal(
         model.name;
 
 
-    quantityInput.value = "";
-    quantityInput.placeholder = existingEntry ? String(existingEntry.quantity || "Anzahl eingeben") : "Anzahl eingeben";
+    quantityInput.value = String(existingEntry?.quantity || 1);
+    quantityInput.placeholder = "Anzahl";
     quantityKeypadStarted = false;
     quantityKeypad.classList.remove("is-open");
     updateQuantityDisplay();
@@ -5446,8 +5524,8 @@ function openQueueModal(
     );
 
     lockQueueModalBackground();
-    quantityInput.value = "";
-    quantityInput.placeholder = "Zahl eingeben";
+    quantityInput.value = String(existingEntry?.quantity || 1);
+    quantityInput.placeholder = "Anzahl";
     quantityKeypadStarted = false;
     quantityKeypad.classList.remove("is-open");
     updateQuantityDisplay();
@@ -5780,37 +5858,51 @@ saveQueueEntryButton.addEventListener(
 
 
 function updateQuantityDisplay() {
-    quantityInput.value = String(quantityInput.value || "").replace(/\D/g, "").slice(0, 3);
+    const cleaned = String(quantityInput.value || "").replace(/\\D/g, "").slice(0, 3);
+    quantityInput.value = cleaned;
 }
 
-quantityInput.addEventListener("click", () => {
-    // Jeder neue Aufruf startet leer: keine alte 1 mehr voranstellen.
-    quantityInput.value = "";
-    quantityKeypadStarted = true;
-    quantityKeypad.classList.add("is-open");
-    quantityInput.scrollIntoView({ block: "center", behavior: "smooth" });
-});
-
-quantityKeypad.addEventListener("click", event => {
-    const button = event.target.closest("button");
-    if (!button) return;
-
+function handleQuantityKey(button) {
+    if (!button || button.disabled) return;
     const digit = button.dataset.digit;
     const action = button.dataset.action;
     let value = String(quantityInput.value || "");
 
     if (digit !== undefined) {
-        value = quantityKeypadStarted && value !== "0"
-            ? value + digit
-            : digit;
+        // After opening the field the first digit replaces the default 1.
+        value = quantityKeypadStarted ? value + digit : digit;
         quantityInput.value = value.slice(0, 3);
         quantityKeypadStarted = true;
     } else if (action === "backspace") {
         quantityInput.value = value.slice(0, -1);
         quantityKeypadStarted = true;
     }
-
     updateQuantityDisplay();
+}
+
+// Bind each key directly. This avoids iOS Safari retargeting delegated
+// clicks when the keypad is inside a scrolling modal.
+quantityKeypad.querySelectorAll("button").forEach(button => {
+    button.addEventListener("pointerup", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        handleQuantityKey(button);
+    });
+    button.addEventListener("click", event => {
+        // Mouse/keyboard fallback. Touch pointerup prevents its synthetic click.
+        if (event.detail === 0 || !("PointerEvent" in window)) {
+            event.preventDefault();
+            event.stopPropagation();
+            handleQuantityKey(button);
+        }
+    });
+});
+
+quantityInput.addEventListener("click", () => {
+    quantityInput.value = "";
+    quantityKeypadStarted = true;
+    quantityKeypad.classList.add("is-open");
+    quantityInput.scrollIntoView({ block: "center", behavior: "smooth" });
 });
 
 
@@ -7813,6 +7905,29 @@ document.addEventListener(
     }
 );
 
+
+
+// Recover gracefully when iOS Safari resumes the page after the app switcher,
+// screenshot UI, or a background suspension.
+function restoreLibraryAfterResume() {
+    if (queueEntryModal?.classList.contains("hidden") && queueModalBodyLocked) {
+        unlockQueueModalBackground();
+    }
+    if (!document.hidden) {
+        document.querySelectorAll(".model-preview img").forEach(image => {
+            if (!image.complete || image.naturalWidth === 0) {
+                const model = models.find(item => String(item.id) === image.closest(".model-card")?.dataset.modelId);
+                if (model) recoverModelPreview(model, image);
+            }
+        });
+    }
+}
+window.addEventListener("pageshow", restoreLibraryAfterResume);
+document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+        window.setTimeout(restoreLibraryAfterResume, 120);
+    }
+});
 
 /* =========================================================
    SEARCH
