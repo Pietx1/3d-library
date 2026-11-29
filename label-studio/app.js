@@ -3,7 +3,7 @@
 
   const $ = (id) => document.getElementById(id);
   const DEFAULTS = {
-    brand: ["SUNLU", "eSun", "Deeplee"],
+    brand: ["eSUN", "SUNLU", "Deeplee"],
     material: ["PLA+", "PLA", "PETG", "PETG HF", "TPU", "ASA", "ABS"],
     color: [],
     finish: ["Basic", "Matte", "Silk"]
@@ -38,7 +38,12 @@
     const saved = storedOptions && Array.isArray(storedOptions[key]) ? storedOptions[key] : DEFAULTS[key];
     options[key] = saved
       .map((name) => name === "DPLy" ? "Deeplee" : name)
+      .map((name) => key === "brand" && name.toLocaleLowerCase() === "esun" ? "eSUN" : name)
       .filter((name) => !(key === "material" && name === "Andere"));
+    if (key === "brand") {
+      if (!options[key].some((name) => name.toLocaleLowerCase() === "esun")) options[key].push("eSUN");
+      options[key] = ["eSUN", ...options[key].filter((name) => name.toLocaleLowerCase() !== "esun")];
+    }
     if (key === "material" && options[key].includes("PLA+")) {
       options[key] = ["PLA+", ...options[key].filter((name) => name !== "PLA+")];
     }
@@ -88,48 +93,59 @@
 
     Array.from(select.options).forEach((option, index) => {
       if (option.disabled) return;
-      const item = document.createElement("button");
-      item.type = "button";
+
+      const item = document.createElement("div");
       item.className = "custom-select-option";
-      item.textContent = option.textContent;
+      item.tabIndex = 0;
       item.setAttribute("role", "option");
       item.setAttribute("aria-selected", option.selected ? "true" : "false");
-      let holdTimer = null;
-      let held = false;
-      const clearHold = () => {
-        if (holdTimer) window.clearTimeout(holdTimer);
-        holdTimer = null;
-      };
-      item.addEventListener("pointerdown", () => {
-        held = false;
-        clearHold();
-        holdTimer = window.setTimeout(() => {
-          held = true;
-          const key = select.id;
-          if (DEFAULTS[key].some((entry) => entry.toLocaleLowerCase() === option.value.toLocaleLowerCase())) {
-            toast("Standard-Einträge können nicht gelöscht werden");
-            return;
-          }
-          if (!window.confirm(`„${option.textContent}“ wirklich löschen?`)) return;
-          const wasSelected = select.value === option.value;
-          options[key] = options[key].filter((entry) => entry !== option.value);
-          writeJSON(OPTIONS_KEY, options);
-          refreshOptions();
-          if (wasSelected && select.options.length) select.selectedIndex = 0;
-          select.dispatchEvent(new Event("change", { bubbles: true }));
-          updatePreview();
-          toast("Eintrag gelöscht");
-        }, 600);
+
+      const label = document.createElement("span");
+      label.className = "custom-select-option-label";
+      label.textContent = option.textContent;
+
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "custom-select-option-delete";
+      remove.textContent = "🗑";
+      remove.setAttribute("aria-label", `Eintrag ${option.textContent} löschen`);
+      remove.title = "Eintrag löschen";
+
+      remove.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        const key = select.id;
+        if (!window.confirm(`„${option.textContent}“ wirklich löschen?`)) return;
+
+        const wasSelected = select.value === option.value;
+        options[key] = options[key].filter((entry) => entry !== option.value);
+        if (!writeJSON(OPTIONS_KEY, options)) return;
+
+        refreshOptions();
+        if (wasSelected) {
+          select.selectedIndex = select.options.length ? 0 : -1;
+        }
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+        updatePreview();
+        toast("Eintrag gelöscht");
       });
-      ["pointerup", "pointerleave", "pointercancel"].forEach((eventName) => item.addEventListener(eventName, clearHold));
-      item.addEventListener("contextmenu", (event) => event.preventDefault());
-      item.addEventListener("click", () => {
-        if (held) { held = false; return; }
+
+      item.addEventListener("click", (event) => {
+        if (event.target.closest(".custom-select-option-delete")) return;
         select.selectedIndex = index;
         select.dispatchEvent(new Event("change", { bubbles: true }));
         closeCustomDropdowns();
         trigger.focus();
       });
+
+      item.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          item.click();
+        }
+      });
+
+      item.append(label, remove);
       menu.append(item);
     });
   }
@@ -271,7 +287,7 @@
 
   function updatePreview() {
     const value = currentValues();
-    $("previewBrand").textContent = value.brand || "Hersteller";
+    $("previewBrand").textContent = value.brand || "eSUN";
     $("previewMaterial").textContent = value.material || "PLA";
     $("previewFinish").textContent = value.finish || "Basic";
     $("previewColor").textContent = value.color || "Farbe auswählen";
