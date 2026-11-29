@@ -5487,7 +5487,6 @@ html, body {
     max-width: 100%;
     overflow-x: clip;
 }
-*, *::before, *::after { box-sizing: border-box; }
 .app, .content, #libraryPage, #queuePage,
 .filter-area, .filter-left, .filter-right,
 .library-search-wrapper, .model-grid, .model-card,
@@ -5498,6 +5497,7 @@ html, body {
 .model-card, .model-card * { overflow-wrap: anywhere; }
 
 @media (max-width: 820px) {
+    *, *::before, *::after { box-sizing: border-box; }
     .mobile-label-link,
     .label-studio-sidebar-link {
         display: none !important;
