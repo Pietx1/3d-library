@@ -108,6 +108,9 @@ const mobileLibraryNav =
 const mobileQueueNav =
     document.getElementById("mobileQueueNav");
 
+const queueBackToLibrary =
+    document.getElementById("queueBackToLibrary");
+
 const libraryPage =
     document.getElementById("libraryPage");
 
@@ -5347,6 +5350,7 @@ function openQueueModal(
             ? existingEntry.quantity
             : 1;
     quantityKeypadStarted = false;
+    quantityKeypad.classList.remove("is-open");
     updateQuantityDisplay();
 
 
@@ -5740,6 +5744,13 @@ function updateQuantityDisplay() {
     const value = String(quantityInput.value || "1");
     quantityInput.value = value.replace(/\D/g, "").slice(0, 3) || "1";
 }
+
+quantityInput.addEventListener("click", () => {
+    quantityKeypad.classList.toggle("is-open");
+    if (quantityKeypad.classList.contains("is-open")) {
+        quantityInput.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+});
 
 quantityKeypad.addEventListener("click", event => {
     const button = event.target.closest("button");
@@ -7419,6 +7430,11 @@ queueNav.addEventListener(
 mobileQueueNav.addEventListener(
     "click",
     showQueue
+);
+
+queueBackToLibrary.addEventListener(
+    "click",
+    showLibrary
 );
 
 
@@ -9470,3 +9486,12 @@ boot();
     );
 
 })();
+
+
+// Prevent iOS Safari pinch/gesture zoom while preserving normal one-finger scrolling.
+document.addEventListener("gesturestart", event => event.preventDefault(), { passive: false });
+document.addEventListener("gesturechange", event => event.preventDefault(), { passive: false });
+document.addEventListener("gestureend", event => event.preventDefault(), { passive: false });
+document.addEventListener("touchmove", event => {
+    if (event.touches && event.touches.length > 1) event.preventDefault();
+}, { passive: false });
