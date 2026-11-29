@@ -5888,13 +5888,24 @@ function handleQuantityKey(button) {
     updateQuantityDisplay();
 }
 
-// Use the native click event only. On iOS Safari pointerup can be
-// retargeted while the pressed button is transformed by :active CSS.
-quantityKeypad.querySelectorAll("button").forEach(button => {
-    button.addEventListener("click", event => {
+// Touch devices: handle the key on touchstart, before Safari can
+// retarget a synthetic click after scrolling or pressed-state styling.
+const quantityKeypadButtons = quantityKeypad.querySelectorAll("button");
+quantityKeypadButtons.forEach(button => {
+    button.addEventListener("touchstart", event => {
         event.preventDefault();
         event.stopPropagation();
         handleQuantityKey(button);
+    }, { passive: false });
+
+    // Mouse, keyboard and desktop fallback. The touch handler prevents
+    // Safari from generating a second synthetic click.
+    button.addEventListener("click", event => {
+        if (event.detail === 0 || !("ontouchstart" in window)) {
+            event.preventDefault();
+            event.stopPropagation();
+            handleQuantityKey(button);
+        }
     });
 });
 
@@ -5902,8 +5913,6 @@ quantityInput.addEventListener("click", () => {
     quantityInput.value = "";
     quantityKeypadStarted = true;
     quantityKeypad.classList.add("is-open");
-    // Do not start a smooth scroll here: Safari can hit-test against the
-    // previous visual position while the modal/page is still moving.
 });
 
 
