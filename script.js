@@ -2384,11 +2384,12 @@ async function recoverModelPreview(model, imageElement) {
             nextUrl = signed.data.signedUrl;
         }
 
-        if (nextUrl) {
+        if (nextUrl && imageElement.dataset.recoveryAttempt !== "signed") {
             model.previewURL = nextUrl;
             model.previewExpiresAt = Date.now() + (SIGNED_URL_SECONDS - 60) * 1000;
-            imageElement.src = nextUrl;
             imageElement.dataset.recoveryAttempt = "signed";
+            imageElement.addEventListener("error", () => recoverModelPreview(model, imageElement), { once: true });
+            imageElement.src = nextUrl;
             return;
         }
 
@@ -2406,8 +2407,9 @@ async function recoverModelPreview(model, imageElement) {
         model.previewObjectURL = URL.createObjectURL(downloaded.data);
         model.previewURL = model.previewObjectURL;
         model.previewExpiresAt = 0;
-        imageElement.src = model.previewURL;
         imageElement.dataset.recoveryAttempt = "blob";
+        imageElement.addEventListener("error", () => recoverModelPreview(model, imageElement), { once: true });
+        imageElement.src = model.previewURL;
     } catch (error) {
         console.warn("Vorschaubild konnte nicht automatisch wiederhergestellt werden:", model.previewPath, error);
         const placeholder = document.createElement("div");
