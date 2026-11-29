@@ -40,8 +40,7 @@
       .map((name) => name === "DPLy" ? "Deeplee" : name)
       .map((name) => key === "brand" && name.toLocaleLowerCase() === "esun" ? "eSUN" : name)
       .filter((name) => !(key === "material" && name === "Andere"));
-    if (key === "brand") {
-      if (!options[key].some((name) => name.toLocaleLowerCase() === "esun")) options[key].push("eSUN");
+    if (key === "brand" && options[key].some((name) => name.toLocaleLowerCase() === "esun")) {
       options[key] = ["eSUN", ...options[key].filter((name) => name.toLocaleLowerCase() !== "esun")];
     }
     if (key === "material" && options[key].includes("PLA+")) {
