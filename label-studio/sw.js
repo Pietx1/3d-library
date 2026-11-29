@@ -1,8 +1,8 @@
-const CACHE_NAME = "filament-label-studio-v15";
+const CACHE_NAME = "filament-label-studio-v16";
 const ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=15",
+  "./style.css?v=16",
   "./app.js?v=15",
   "./manifest.webmanifest",
   "./icon.svg"
