@@ -5732,8 +5732,6 @@ html.queue-modal-open, html.queue-modal-open body {
     content-visibility: auto;
 }
 @media (max-width: 700px) {
-    .model-grid { contain: layout style; }
-    .model-card { content-visibility: auto; contain-intrinsic-size: 620px; }
     .quantity-keypad { gap: 9px; }
     .quantity-keypad button { min-height: 50px; }
 }
