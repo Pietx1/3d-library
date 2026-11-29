@@ -5888,21 +5888,13 @@ function handleQuantityKey(button) {
     updateQuantityDisplay();
 }
 
-// Bind each key directly. This avoids iOS Safari retargeting delegated
-// clicks when the keypad is inside a scrolling modal.
+// Use the native click event only. On iOS Safari pointerup can be
+// retargeted while the pressed button is transformed by :active CSS.
 quantityKeypad.querySelectorAll("button").forEach(button => {
-    button.addEventListener("pointerup", event => {
+    button.addEventListener("click", event => {
         event.preventDefault();
         event.stopPropagation();
         handleQuantityKey(button);
-    });
-    button.addEventListener("click", event => {
-        // Mouse/keyboard fallback. Touch pointerup prevents its synthetic click.
-        if (event.detail === 0 || !("PointerEvent" in window)) {
-            event.preventDefault();
-            event.stopPropagation();
-            handleQuantityKey(button);
-        }
     });
 });
 
@@ -5910,7 +5902,8 @@ quantityInput.addEventListener("click", () => {
     quantityInput.value = "";
     quantityKeypadStarted = true;
     quantityKeypad.classList.add("is-open");
-    quantityInput.scrollIntoView({ block: "center", behavior: "smooth" });
+    // Do not start a smooth scroll here: Safari can hit-test against the
+    // previous visual position while the modal/page is still moving.
 });
 
 
