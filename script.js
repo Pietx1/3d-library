@@ -342,6 +342,8 @@ let activeTag = "all";
 
 let currentSort = "newest";
 let quantityKeypadStarted = false;
+let queueModalScrollY = 0;
+let queueModalBodyLocked = false;
 
 let modelForEdit = null;
 
@@ -5318,6 +5320,41 @@ async function deleteModel(
 }
 
 
+
+function lockQueueModalBackground() {
+    if (queueModalBodyLocked) return;
+    queueModalScrollY = window.scrollY || window.pageYOffset || 0;
+    document.body.style.position = "fixed";
+    document.body.style.top = `-${queueModalScrollY}px`;
+    document.body.style.left = "0";
+    document.body.style.right = "0";
+    document.body.style.width = "100%";
+    document.body.style.overflow = "hidden";
+    document.documentElement.classList.add("queue-modal-open");
+    queueModalBodyLocked = true;
+}
+
+function unlockQueueModalBackground() {
+    if (!queueModalBodyLocked) return;
+    document.body.style.position = "";
+    document.body.style.top = "";
+    document.body.style.left = "";
+    document.body.style.right = "";
+    document.body.style.width = "";
+    document.body.style.overflow = "";
+    document.documentElement.classList.remove("queue-modal-open");
+    queueModalBodyLocked = false;
+    window.scrollTo(0, queueModalScrollY);
+}
+
+document.addEventListener("touchmove", event => {
+    if (!queueModalBodyLocked) return;
+    if (!event.target.closest("#queueEntryModal .small-modal")) {
+        event.preventDefault();
+    }
+}, { passive: false });
+
+
 /* =========================================================
    QUEUE MODAL
    ========================================================= */
@@ -5345,10 +5382,8 @@ function openQueueModal(
         model.name;
 
 
-    quantityInput.value =
-        existingEntry
-            ? existingEntry.quantity
-            : 1;
+    quantityInput.value = "";
+    quantityInput.placeholder = existingEntry ? String(existingEntry.quantity || "Anzahl eingeben") : "Anzahl eingeben";
     quantityKeypadStarted = false;
     quantityKeypad.classList.remove("is-open");
     updateQuantityDisplay();
@@ -5410,7 +5445,11 @@ function openQueueModal(
         "hidden"
     );
 
-
+    lockQueueModalBackground();
+    quantityInput.value = "";
+    quantityInput.placeholder = "Zahl eingeben";
+    quantityKeypadStarted = false;
+    quantityKeypad.classList.remove("is-open");
     updateQuantityDisplay();
 
 }
@@ -5741,15 +5780,15 @@ saveQueueEntryButton.addEventListener(
 
 
 function updateQuantityDisplay() {
-    const value = String(quantityInput.value || "1");
-    quantityInput.value = value.replace(/\D/g, "").slice(0, 3) || "1";
+    quantityInput.value = String(quantityInput.value || "").replace(/\D/g, "").slice(0, 3);
 }
 
 quantityInput.addEventListener("click", () => {
-    quantityKeypad.classList.toggle("is-open");
-    if (quantityKeypad.classList.contains("is-open")) {
-        quantityInput.scrollIntoView({ block: "center", behavior: "smooth" });
-    }
+    // Jeder neue Aufruf startet leer: keine alte 1 mehr voranstellen.
+    quantityInput.value = "";
+    quantityKeypadStarted = true;
+    quantityKeypad.classList.add("is-open");
+    quantityInput.scrollIntoView({ block: "center", behavior: "smooth" });
 });
 
 quantityKeypad.addEventListener("click", event => {
@@ -5766,11 +5805,8 @@ quantityKeypad.addEventListener("click", event => {
             : digit;
         quantityInput.value = value.slice(0, 3);
         quantityKeypadStarted = true;
-    } else if (action === "clear") {
-        quantityInput.value = "1";
-        quantityKeypadStarted = false;
     } else if (action === "backspace") {
-        quantityInput.value = value.length > 1 ? value.slice(0, -1) : "1";
+        quantityInput.value = value.slice(0, -1);
         quantityKeypadStarted = true;
     }
 
@@ -7122,6 +7158,39 @@ function openInBambuStudio(
 }
 
 
+
+async function ensureJSZip() {
+    if (window.JSZip) return window.JSZip;
+
+    const sources = [
+        "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js",
+        "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"
+    ];
+
+    for (const src of sources) {
+        try {
+            await new Promise((resolve, reject) => {
+                const script = document.createElement("script");
+                const timer = window.setTimeout(() => {
+                    script.remove();
+                    reject(new Error("Zeitüberschreitung beim Laden der 3MF-Unterstützung"));
+                }, 12000);
+                script.src = src;
+                script.async = true;
+                script.crossOrigin = "anonymous";
+                script.onload = () => { window.clearTimeout(timer); resolve(); };
+                script.onerror = () => { window.clearTimeout(timer); script.remove(); reject(new Error("Bibliothek konnte nicht geladen werden")); };
+                document.head.appendChild(script);
+            });
+            if (window.JSZip) return window.JSZip;
+        } catch (error) {
+            console.warn("JSZip-Quelle fehlgeschlagen:", src, error);
+        }
+    }
+    throw new Error("Die 3MF-Auswertung konnte nicht geladen werden. Bitte Internetverbindung prüfen und erneut versuchen.");
+}
+
+
 /* =========================================================
    ALLE DRUCKPLATTEN
    ========================================================= */
@@ -7183,10 +7252,11 @@ async function openPlatePreviewModal(
                 await data.arrayBuffer();
         }
 
-        const zip =
-            await JSZip.loadAsync(
-                buffer
-            );
+        const ZipLibrary = await ensureJSZip();
+        const zip = await ZipLibrary.loadAsync(buffer, {
+            checkCRC32: false,
+            createFolders: false
+        });
 
         const plateFiles =
             findPlatePreviewFiles(
@@ -7262,7 +7332,7 @@ async function openPlatePreviewModal(
         );
 
         platePreviewError.textContent =
-            "Die Druckplatten-Vorschauen konnten aus dieser 3MF-Datei nicht geladen werden.";
+            "Die Druckplatten-Vorschauen konnten nicht geladen werden. " + (error?.message ? "Details: " + error.message : "Bitte erneut versuchen.");
 
         platePreviewError.classList.remove(
             "hidden"
@@ -7438,6 +7508,43 @@ queueBackToLibrary.addEventListener(
 );
 
 
+
+/* Swipe left on the queue page to return to the library.
+   The gesture starts away from the screen edge so Safari's own
+   edge-back navigation is not accidentally triggered. */
+(() => {
+    let startX = 0;
+    let startY = 0;
+    let tracking = false;
+
+    queuePage.addEventListener("touchstart", event => {
+        if (queuePage.classList.contains("hidden") || !event.touches || event.touches.length !== 1) {
+            tracking = false;
+            return;
+        }
+        if (event.target.closest("button, input, textarea, select, .small-modal")) {
+            tracking = false;
+            return;
+        }
+        startX = event.touches[0].clientX;
+        startY = event.touches[0].clientY;
+        tracking = startX > 32;
+    }, { passive: true });
+
+    queuePage.addEventListener("touchend", event => {
+        if (!tracking || !event.changedTouches?.length) return;
+        const dx = event.changedTouches[0].clientX - startX;
+        const dy = event.changedTouches[0].clientY - startY;
+        tracking = false;
+        if (dx < -85 && Math.abs(dy) < 65 && !queueModalBodyLocked) {
+            showLibrary();
+        }
+    }, { passive: true });
+
+    queuePage.addEventListener("touchcancel", () => { tracking = false; }, { passive: true });
+})();
+
+
 function showLibrary() {
 
     libraryPage.classList.remove(
@@ -7580,6 +7687,8 @@ function closeQueueModal() {
         "hidden"
     );
 
+    unlockQueueModalBackground();
+    quantityKeypad.classList.remove("is-open");
 
     queueModel =
         null;
