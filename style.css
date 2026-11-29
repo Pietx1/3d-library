@@ -5627,3 +5627,7 @@ html, body {
         justify-content: center;
     }
 }
+
+
+/* Strict no-pinch-zoom mode: keep vertical scrolling available. */
+html, body, body * { touch-action: pan-y; }
