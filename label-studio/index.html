@@ -10,7 +10,7 @@
   <meta name="description" content="Filament-Etiketten im Format 40 × 14 mm erstellen.">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icon.svg">
-  <link rel="stylesheet" href="./style.css?v=14">
+  <link rel="stylesheet" href="./style.css?v=15">
   <title>Filament Label Studio</title>
 </head>
 <body>
@@ -20,8 +20,8 @@
       <div class="topbar-copy">
         <p class="eyebrow">FILAMENT LABEL</p>
         <h1>Etikett erstellen</h1>
-      <a class="library-back-link" href="../" aria-label="Zurück zur 3D Library">← 3D Library</a>
       </div>
+      <a class="library-back-link" href="../" aria-label="Zurück zur 3D Library">← Zur 3D Library</a>
     </header>
 
     <section class="form-card" aria-label="Etikett konfigurieren">
@@ -115,16 +115,6 @@
       <p class="helper-text">Neue Hersteller, Farben und Ausführungen kannst du über ＋ ergänzen. Deine Einträge werden auf diesem Gerät gespeichert.</p>
     </section>
 
-    <section class="recent-section" aria-label="Zuletzt exportierte Etiketten">
-      <div class="section-heading">
-        <h2>Zuletzt exportierte Etiketten</h2>
-        <button id="clearSaved" class="clear-btn" type="button">Leeren</button>
-      </div>
-      <div id="savedList" class="saved-list">
-        <p class="empty-state">Hier erscheinen deine zuletzt exportierten Etiketten.</p>
-      </div>
-    </section>
-
     <footer class="footer">FILAMENT LABEL STUDIO <span>•</span> 40 × 14 MM</footer>
   </main>
 
@@ -140,11 +130,11 @@
       </div>
     </form>
   </dialog>
-  <script src="./app.js?v=14" defer></script>
+  <script src="./app.js?v=15" defer></script>
   <script>
     if ("serviceWorker" in navigator && location.protocol !== "file:") {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=14").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=15").catch(() => {});
       });
     }
   </script>
