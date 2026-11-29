@@ -5760,3 +5760,24 @@ html.queue-modal-open, html.queue-modal-open body {
     user-select: none !important;
     -webkit-touch-callout: none !important;
 }
+
+
+/* Quantity is a button, not an input: avoids iOS Safari focus/auto-zoom. */
+button.quantity-input {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 58px;
+    padding: 12px 16px;
+    font-size: 20px !important;
+    line-height: 1.2;
+    -webkit-appearance: none;
+    appearance: none;
+    touch-action: manipulation;
+}
+button.quantity-input:focus,
+button.quantity-input:focus-visible {
+    outline: none;
+    box-shadow: none;
+}
