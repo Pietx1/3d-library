@@ -1,4 +1,4 @@
-const CACHE_NAME = "3d-library-shell-v4-2-8";
+const CACHE_NAME = "3d-library-shell-v4-2-9";
 const BASE_URL = new URL("./", self.registration.scope);
 const APP_INDEX = new URL("index.html", BASE_URL).href;
 const LABEL_ROUTE = new URL("label-studio/", BASE_URL).href;
