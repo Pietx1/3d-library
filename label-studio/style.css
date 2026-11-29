@@ -700,3 +700,45 @@ select:focus { border-color: var(--lime); }
   .printer-connect-btn { grid-column: 1 / -1; }
   .print-cta { min-height: 58px; font-size: 15px; }
 }
+
+
+/* v1.7: clear delete controls for every saved dropdown entry */
+.custom-select-menu { gap: 3px; }
+.custom-select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 42px;
+  padding: 4px 5px 4px 11px;
+  cursor: pointer;
+}
+.custom-select-option-label {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow-wrap: anywhere;
+}
+.custom-select-option-delete {
+  display: inline-grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border: 1px solid #71383c;
+  border-radius: 9px;
+  background: #3b2024;
+  color: #ff777e;
+  font-size: 15px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.custom-select-option-delete:hover,
+.custom-select-option-delete:focus-visible {
+  outline: none;
+  background: #62282e;
+  border-color: #f16c73;
+  color: #fff;
+}
+@media (hover: none) {
+  .custom-select-option-delete { opacity: 1; }
+}
