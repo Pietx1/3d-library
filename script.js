@@ -5468,7 +5468,7 @@ function openQueueModal(
         model.name;
 
 
-    quantityInput.value = String(existingEntry?.quantity || 1);
+    quantityInput.textContent = String(existingEntry?.quantity || 1);
     quantityInput.placeholder = "Anzahl";
     quantityKeypadStarted = false;
     quantityKeypad.classList.remove("is-open");
@@ -5532,7 +5532,7 @@ function openQueueModal(
     );
 
     lockQueueModalBackground();
-    quantityInput.value = String(existingEntry?.quantity || 1);
+    quantityInput.textContent = String(existingEntry?.quantity || 1);
     quantityInput.placeholder = "Anzahl";
     quantityKeypadStarted = false;
     quantityKeypad.classList.remove("is-open");
@@ -5866,23 +5866,23 @@ saveQueueEntryButton.addEventListener(
 
 
 function updateQuantityDisplay() {
-    const cleaned = String(quantityInput.value || "").replace(/\D/g, "").slice(0, 3);
-    quantityInput.value = cleaned;
+    const cleaned = String(quantityInput.textContent || "").replace(/\D/g, "").slice(0, 3);
+    quantityInput.textContent = cleaned;
 }
 
 function handleQuantityKey(button) {
     if (!button || button.disabled) return;
     const digit = button.dataset.digit;
     const action = button.dataset.action;
-    let value = String(quantityInput.value || "");
+    let value = String(quantityInput.textContent || "");
 
     if (digit !== undefined) {
         // After opening the field the first digit replaces the default 1.
         value = quantityKeypadStarted ? value + digit : digit;
-        quantityInput.value = value.slice(0, 3);
+        quantityInput.textContent = value.slice(0, 3);
         quantityKeypadStarted = true;
     } else if (action === "backspace") {
-        quantityInput.value = value.slice(0, -1);
+        quantityInput.textContent = value.slice(0, -1);
         quantityKeypadStarted = true;
     }
     updateQuantityDisplay();
@@ -5909,8 +5909,9 @@ quantityKeypadButtons.forEach(button => {
     });
 });
 
-quantityInput.addEventListener("click", () => {
-    quantityInput.value = "";
+quantityInput.addEventListener("click", event => {
+    event.preventDefault();
+    quantityInput.textContent = "";
     quantityKeypadStarted = true;
     quantityKeypad.classList.add("is-open");
 });
@@ -5973,7 +5974,7 @@ async function saveQueueEntry() {
 
     let quantity =
         parseInt(
-            quantityInput.value,
+            quantityInput.textContent,
             10
         );
 
