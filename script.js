@@ -5866,7 +5866,7 @@ saveQueueEntryButton.addEventListener(
 
 
 function updateQuantityDisplay() {
-    const cleaned = String(quantityInput.value || "").replace(/\\D/g, "").slice(0, 3);
+    const cleaned = String(quantityInput.value || "").replace(/\D/g, "").slice(0, 3);
     quantityInput.value = cleaned;
 }
 
