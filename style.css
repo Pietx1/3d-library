@@ -5421,3 +5421,146 @@ body.dark-mode input[type="file"] {
         box-shadow: 0 5px 13px rgba(95, 76, 190, .18);
     }
 }
+
+
+/* =====================================================
+   MOBILE POLISH + COMPACT SORT + NUMBER KEYPAD
+===================================================== */
+.sort-toggle-button {
+    display: inline-flex;
+    min-height: 42px;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 0 15px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .15s ease, transform .15s ease;
+}
+.sort-toggle-button:active { transform: scale(.98); }
+.sort-toggle-icon { color: var(--muted); font-size: 18px; line-height: 1; }
+
+.quantity-keypad {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+}
+.quantity-keypad button {
+    min-width: 0;
+    min-height: 48px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 19px;
+    font-weight: 800;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+.quantity-keypad button:active {
+    background: var(--accent-light);
+    transform: scale(.97);
+}
+.quantity-keypad .keypad-action {
+    color: var(--muted);
+    font-size: 16px;
+}
+.quantity-input[readonly] {
+    text-align: center;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    cursor: default;
+}
+
+/* Keep all page content inside the device width. Horizontal
+   scrolling is limited to explicitly scrollable chip rows. */
+html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+}
+*, *::before, *::after { box-sizing: border-box; }
+.app, .content, #libraryPage, #queuePage,
+.filter-area, .filter-left, .filter-right,
+.library-search-wrapper, .model-grid, .model-card,
+.queue-page-list, .queue-page-item {
+    min-width: 0;
+    max-width: 100%;
+}
+.model-card, .model-card * { overflow-wrap: anywhere; }
+
+@media (max-width: 820px) {
+    .mobile-label-link,
+    .label-studio-sidebar-link {
+        display: none !important;
+    }
+    .mobile-inline-nav {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+    .mobile-inline-nav::-webkit-scrollbar { display: none; }
+    .filter-area, .filter-left, .filter-right {
+        width: 100%;
+        max-width: 100%;
+    }
+    .filter-left { overflow: hidden; }
+    .tag-list {
+        min-width: 0;
+        max-width: 100%;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+    .filter-right {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: space-between;
+    }
+    .sort-toggle-button {
+        flex: 0 1 auto;
+        max-width: 100%;
+        min-height: 42px;
+        font-size: 12px;
+    }
+    .model-grid { grid-template-columns: minmax(0, 1fr); }
+    .model-preview, .model-card, .queue-page-item { min-width: 0; }
+}
+
+@media (max-width: 700px) {
+    body { overflow-x: clip; }
+    .app {
+        width: 100%;
+        max-width: 100%;
+        margin-left: 0;
+        overflow-x: clip;
+    }
+    .content {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+    .page-heading, .filter-area, .library-search-wrapper,
+    .model-grid, .queue-page-list { width: 100%; min-width: 0; }
+    .search-wrapper input { min-width: 0; }
+    .model-card { width: 100%; }
+    .model-actions { flex-wrap: wrap; }
+    .queue-entry-modal, .small-modal {
+        max-width: calc(100vw - 24px);
+    }
+    .quantity-keypad button { min-height: 46px; }
+}
