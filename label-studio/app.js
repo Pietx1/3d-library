@@ -9,6 +9,7 @@
     finish: ["Basic", "Matte", "Silk"]
   };
   const OPTIONS_KEY = "filament-label-options-v11";
+  try { localStorage.removeItem("filament-label-recent-v11"); } catch (_) {}
 
   function readJSON(key, fallback) {
     try {
@@ -610,7 +611,6 @@
         body: JSON.stringify({ pngDataUrl, density: 10, copies: 1 })
       });
       if (!result.ok) throw new Error(result.error || "Druckauftrag fehlgeschlagen");
-      rememberRecent(value);
       printerConnected = true;
       showPrinterStatus("connected", `Nelko P21 verbunden · ${result.port}`, "Etikett wurde an den Drucker gesendet.");
       toast("Etikett wurde an den Nelko P21 gesendet");
@@ -635,12 +635,6 @@
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
-
-  function rememberRecent(value) {
-    recent.unshift(value);
-    recent = recent.slice(0, 8);
-    writeJSON(RECENT_KEY, recent);
-    }
 
   document.querySelectorAll("[data-add]").forEach((button) => {
     button.addEventListener("click", () => {
@@ -672,5 +666,4 @@
   initializeCustomDropdowns();
   refreshOptions();
   updatePreview();
-  renderRecent();
 })();
