@@ -5735,3 +5735,11 @@ html.queue-modal-open, html.queue-modal-open body {
     .quantity-keypad { gap: 9px; }
     .quantity-keypad button { min-height: 50px; }
 }
+
+
+/* Mobile: model deletion is deliberately desktop-only. */
+@media (max-width: 700px) {
+    .model-card .delete-button {
+        display: none !important;
+    }
+}
