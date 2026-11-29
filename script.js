@@ -3295,8 +3295,8 @@ function getVisibleModels() {
 
             sorted.sort(
                 (a, b) =>
-                    getLastOpenedTime(b.id) -
-                    getLastOpenedTime(a.id)
+                    (getLastOpenedTime(b.id) - getLastOpenedTime(a.id)) ||
+                    (new Date(b.createdAt) - new Date(a.createdAt))
             );
 
             break;
@@ -5757,7 +5757,7 @@ quantityKeypad.addEventListener("click", event => {
         quantityKeypadStarted = true;
     } else if (action === "clear") {
         quantityInput.value = "1";
-        quantityKeypadStarted = true;
+        quantityKeypadStarted = false;
     } else if (action === "backspace") {
         quantityInput.value = value.length > 1 ? value.slice(0, -1) : "1";
         quantityKeypadStarted = true;
