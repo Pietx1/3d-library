@@ -329,28 +329,15 @@
                         </span>
 
 
-                        <select
-                            class="sort-select"
-                            id="sortSelect"
+                        <button
+                            class="sort-toggle-button"
+                            id="sortToggleButton"
+                            type="button"
+                            aria-label="Sortierung wechseln"
                         >
-
-                            <option value="newest">
-                                Zuletzt hinzugefügt
-                            </option>
-
-                            <option value="oldest">
-                                Älteste zuerst
-                            </option>
-
-                            <option value="az">
-                                Name A–Z
-                            </option>
-
-                            <option value="za">
-                                Name Z–A
-                            </option>
-
-                        </select>
+                            <span id="sortToggleLabel">Zuletzt hinzugefügt</span>
+                            <span class="sort-toggle-icon" aria-hidden="true">↕</span>
+                        </button>
 
                     </div>
 
@@ -1055,11 +1042,27 @@
             <input
                 id="quantityInput"
                 class="modal-input quantity-input"
-                type="number"
-                min="1"
-                max="999"
+                type="text"
+                inputmode="none"
+                autocomplete="off"
+                readonly
                 value="1"
+                aria-label="Anzahl"
             >
+            <div class="quantity-keypad" id="quantityKeypad" aria-label="Anzahl eingeben">
+                <button type="button" data-digit="1">1</button>
+                <button type="button" data-digit="2">2</button>
+                <button type="button" data-digit="3">3</button>
+                <button type="button" data-digit="4">4</button>
+                <button type="button" data-digit="5">5</button>
+                <button type="button" data-digit="6">6</button>
+                <button type="button" data-digit="7">7</button>
+                <button type="button" data-digit="8">8</button>
+                <button type="button" data-digit="9">9</button>
+                <button type="button" data-action="clear" class="keypad-action">C</button>
+                <button type="button" data-digit="0">0</button>
+                <button type="button" data-action="backspace" class="keypad-action" aria-label="Letzte Ziffer löschen">⌫</button>
+            </div>
 
 
             <!-- GRÖSSE -->
