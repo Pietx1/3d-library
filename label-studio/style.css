@@ -746,10 +746,14 @@ select:focus { border-color: var(--lime); }
 
 /* v1.8: aligned, prominent return navigation */
 .topbar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
+}
+.topbar-copy {
+  min-width: 0;
+  flex: 1 1 180px;
 }
 .topbar-copy { min-width: 0; }
 .library-back-link {
@@ -770,6 +774,7 @@ select:focus { border-color: var(--lime); }
 }
 .library-back-link:active { transform: scale(.98); }
 @media (max-width: 420px) {
-  .topbar { grid-template-columns: minmax(0, 1fr); gap: 9px; }
-  .library-back-link { justify-self: start; min-height: 42px; }
+  .topbar { gap: 9px 12px; }
+  .topbar-copy { flex: 1 1 180px; }
+  .library-back-link { margin-left: 55px; min-height: 42px; }
 }
