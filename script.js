@@ -2393,6 +2393,9 @@ async function recoverModelPreview(model, imageElement) {
             return;
         }
 
+        if (imageElement.dataset.recoveryAttempt === "blob") {
+            throw new Error("Die lokale Bildkopie konnte ebenfalls nicht angezeigt werden.");
+        }
         const downloaded = await supabase.storage
             .from(PREVIEW_BUCKET)
             .download(model.previewPath);
@@ -3511,11 +3514,11 @@ function createModelCard(
 
 
     const preview =
-        model.previewURL
+        (model.previewURL || model.previewPath)
 
             ? `
                 <img
-                    src="${model.previewURL}"
+                    ${model.previewURL ? `src="${model.previewURL}"` : ""}
                     alt="${escapeHTML(
                         model.name
                     )}"
@@ -3770,6 +3773,9 @@ function createModelCard(
         previewImage.decoding = "async";
         previewImage.fetchPriority = "low";
         previewImage.addEventListener("error", () => recoverModelPreview(model, previewImage), { once: true });
+        if (!model.previewURL && model.previewPath) {
+            recoverModelPreview(model, previewImage);
+        }
     }
 
     /*
