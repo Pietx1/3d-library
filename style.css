@@ -5743,3 +5743,20 @@ html.queue-modal-open, html.queue-modal-open body {
         display: none !important;
     }
 }
+
+
+/* iOS keypad: no moving/transforming hit targets while a finger is down. */
+.quantity-keypad,
+.quantity-keypad button {
+    touch-action: none !important;
+}
+.quantity-keypad button,
+.quantity-keypad button:active {
+    transform: none !important;
+    transition: none !important;
+}
+.quantity-keypad button {
+    -webkit-user-select: none !important;
+    user-select: none !important;
+    -webkit-touch-callout: none !important;
+}
