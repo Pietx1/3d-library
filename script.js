@@ -7119,6 +7119,9 @@ async function openPlatePreviewModal(
     model
 ) {
 
+    rememberModelOpened(model.id);
+    renderModels();
+
     platePreviewModal.classList.remove(
         "hidden"
     );
