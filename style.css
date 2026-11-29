@@ -5564,3 +5564,41 @@ html, body {
     }
     .quantity-keypad button { min-height: 46px; }
 }
+
+
+/* v7: compact mobile sorting, no pinch zoom, no sideways page movement */
+.sort-toggle-button {
+    width: auto !important;
+    max-width: none !important;
+    flex: 0 0 auto !important;
+    flex-wrap: nowrap !important;
+    white-space: nowrap !important;
+    padding: 0 13px;
+    font-size: 12px;
+    line-height: 1;
+}
+.sort-toggle-button span { white-space: nowrap !important; }
+.sort-toggle-icon {
+    font-family: Arial, sans-serif;
+    font-size: 17px;
+    font-weight: 500;
+}
+@media (max-width: 900px) {
+    #labelStudioSidebarLink, .mobile-label-link { display: none !important; }
+    html, body { overscroll-behavior-x: none; touch-action: pan-y pinch-zoom; }
+    .filter-right {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) auto !important;
+        align-items: center !important;
+        gap: 8px !important;
+        width: 100% !important;
+    }
+    .model-count { min-width: 0; white-space: nowrap; }
+    .sort-toggle-button {
+        justify-self: end;
+        min-height: 40px;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 1px 2px rgba(0,0,0,.04);
+    }
+}
